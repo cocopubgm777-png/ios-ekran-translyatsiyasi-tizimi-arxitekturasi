@@ -1,0 +1,6 @@
+ios/build/
+ios/Payload/
+ios/*.xcodeproj/
+*.ipa
+windows/*.exe
+windows/dist/

@@ -1,0 +1,43 @@
+name: Windows qabul qiluvchi (EXE)
+
+on:
+  push:
+    paths: ["windows/**", ".github/workflows/windows.yml"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          install: >-
+            make
+            zip
+            mingw-w64-x86_64-gcc
+            mingw-w64-x86_64-pkgconf
+            mingw-w64-x86_64-ffmpeg
+            mingw-w64-x86_64-SDL2
+
+      - name: Yig'ish
+        working-directory: windows
+        run: make
+
+      - name: DLL'larni yig'ish
+        working-directory: windows
+        run: |
+          mkdir -p dist
+          cp iphone-mirror.exe dist/
+          ldd iphone-mirror.exe | grep -i '/mingw64/' | awk '{print $3}' | sort -u | xargs -I{} cp {} dist/
+          ls dist | wc -l
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iPhoneMirror-windows
+          path: windows/dist
