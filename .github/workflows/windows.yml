@@ -38,6 +38,10 @@ jobs:
           mkdir -p dist
           cp iphone-mirror.exe dist/
           ldd iphone-mirror.exe | grep -i '/mingw64/' | awk '{print $3}' | sort -u | xargs -I{} cp {} dist/
+          # sdl2-compat loads SDL3.dll at run time, so ldd does not list it.
+          cp /mingw64/bin/SDL3.dll dist/
+          ldd /mingw64/bin/SDL3.dll | grep -i '/mingw64/' | awk '{print $3}' | sort -u | xargs -r -I{} cp -n {} dist/
+          test -f dist/SDL3.dll && test -f dist/SDL2.dll
           ls dist | wc -l
 
       - uses: actions/upload-artifact@v4
