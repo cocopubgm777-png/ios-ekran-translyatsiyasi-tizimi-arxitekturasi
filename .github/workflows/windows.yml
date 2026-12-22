@@ -5,6 +5,9 @@ on:
     paths: ["windows/**", ".github/workflows/windows.yml"]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: windows-latest
@@ -41,3 +44,16 @@ jobs:
         with:
           name: iPhoneMirror-windows
           path: windows/dist
+
+      - name: Releases sahifasiga joylash
+        if: github.ref == 'refs/heads/main'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          Compress-Archive -Path windows/dist/* -DestinationPath iPhoneMirror-windows.zip -Force
+          gh release view latest *> $null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create latest --title "iPhone Mirror (eng so'nggi)" --notes "Windows: iPhoneMirror-windows.zip ni yuklab oling, oching va iphone-mirror.exe ni ishga tushiring. iPhone: iPhoneMirror.ipa ni Sideloadly bilan o'rnating."
+          }
+          gh release upload latest iPhoneMirror-windows.zip --clobber
