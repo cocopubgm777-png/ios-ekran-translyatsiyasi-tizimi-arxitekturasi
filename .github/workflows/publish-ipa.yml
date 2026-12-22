@@ -1,0 +1,30 @@
+name: IPA'ni Releases'ga joylash
+
+# Oxirgi muvaffaqiyatli iOS yig'ishdagi IPA'ni Releases sahifasiga ko'chiradi
+# (Mac serverini kutmasdan).
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/publish-ipa.yml"]
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Oxirgi IPA'ni yuklab olish
+        run: |
+          id=$(gh run list --workflow ios.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          echo "Yig'ish: $id"
+          gh run download "$id" -n iPhoneMirror-ipa -D .
+          ls -la iPhoneMirror.ipa
+      - name: Releases sahifasiga joylash
+        run: |
+          gh release view latest >/dev/null 2>&1 || gh release create latest --title "iPhone Mirror (eng so'nggi)" --notes "Windows: iPhoneMirror-windows.zip. iPhone: iPhoneMirror.ipa (Sideloadly bilan o'rnating)."
+          gh release upload latest iPhoneMirror.ipa --clobber
